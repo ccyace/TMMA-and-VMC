@@ -4,13 +4,11 @@
 
 本项目基于 [Q-Diffusion](https://github.com/Xiuyu-Li/q-diffusion)，在块重建前按去噪顺序将采样步划分为两组，分别选择校准样本、初始化激活量化范围并重建量化模型。
 
-- **TMMA（按时间步分组的平均最大激活幅值截断）** 对组内各样本的最大绝对激活值取平均，用于初始化各层的量化范围，减小个别极端响应的影响。
-- **VMC（方差最大化校准）** 根据候选样本带来的激活方差增益，选择用于校准的样本与时间步组合。
 
 | 数据集 | 模型 | 量化配置 | 采样步数 | 示例生成数量 |
 |---|---|---|---:|---:|
 | CIFAR-10 | DDIM | W4A8 | 100 | 50,000 |
-| LSUN Church | LDM-8 | W8A8 | 400 | 2,000 |
+| LSUN Church | LDM-8 | W8A8 | 400 | 10,000 |
 
 W4A8 表示 4 位权重和 8 位激活。已有量化权重可直接跳到[加载权重采样](#加载权重采样)。从全精度模型开始时，请先准备校准文件，再执行重建。
 
@@ -97,7 +95,6 @@ python scripts/sample_diffusion_ldm.py \
 
 ## 加载权重采样
 
-如果 `scripts/` 中缺少下面两个独立采样脚本，可从[包含这两个文件的提交](https://github.com/ccyace/TMMA-and-VMC/tree/5c9384ccda06820d3fcd75501d3bd20cdabdede1/scripts)取回。仅在两个文件均缺失时执行以下命令，已有脚本可跳过此步。
 
 ```bash
 git restore --source=5c9384ccda06820d3fcd75501d3bd20cdabdede1 --worktree -- \
@@ -117,7 +114,7 @@ python scripts/split_sampling_from_ckpt.py \
   --max_images 50000 --seed 1234
 ```
 
-### LSUN Church · LDM-8 · 2,000 张
+### LSUN Church · LDM-8 · 10,000 张
 
 ```bash
 python scripts/split_sampling_ldm_from_ckpt.py \
@@ -126,7 +123,7 @@ python scripts/split_sampling_ldm_from_ckpt.py \
   --outdir outputs/church_w8a8/samples_2k \
   --weight_bit 8 --act_bit 8 --quant_act --a_sym \
   --ddim_steps 400 --skip_type quad --eta 0 \
-  --max_images 2000 --batch_size 2
+  --max_images 10000 --batch_size 2
 ```
 
 ### 使用两组重建权重
